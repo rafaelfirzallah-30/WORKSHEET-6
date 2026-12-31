@@ -19,9 +19,10 @@ class _ProfilePageState extends State<ProfilePage> {
   static const _skills = [
     'Flutter',
     'Dart',
+    'Provider',
+    'ChangeNotifier',
+    'Repository Pattern',
     'Responsive UI',
-    'Navigation',
-    'Form Validation',
     'Git & GitHub',
   ];
 
@@ -58,7 +59,7 @@ class _ProfilePageState extends State<ProfilePage> {
     if (ok != true || !mounted) return;
 
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     _commentCtrl.clear();
@@ -88,9 +89,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _skills
-                .map((skill) => Chip(label: Text(skill)))
-                .toList(),
+            children: _skills.map((s) => Chip(label: Text(s))).toList(),
           ),
           const SizedBox(height: 20),
           Card(
@@ -102,7 +101,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Text(
-                      'Form Feedback Course Explorer',
+                      'Form Feedback Course Explorer v2',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -154,7 +153,9 @@ class _ProfilePageState extends State<ProfilePage> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.send),
-                      label: Text(_isSubmitting ? 'Mengirim...' : 'Kirim Feedback'),
+                      label: Text(
+                        _isSubmitting ? 'Mengirim...' : 'Kirim Feedback',
+                      ),
                     ),
                   ],
                 ),

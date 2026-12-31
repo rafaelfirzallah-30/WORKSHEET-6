@@ -4,7 +4,7 @@ import '../core/student_identity.dart';
 class StudentIdentityBanner extends StatelessWidget {
   const StudentIdentityBanner({
     super.key,
-    this.subtitle = '$studentProgram • $studentSemester',
+    this.subtitle = '$studentProgram • $studentClass',
     this.trailing,
   });
 
@@ -49,9 +49,9 @@ class StudentIdentityBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  'NIM: $studentId',
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                const Text(
+                  'NIM: $studentId • $studentClass',
+                  style: TextStyle(color: Colors.white, fontSize: 13),
                 ),
                 Text(
                   subtitle,

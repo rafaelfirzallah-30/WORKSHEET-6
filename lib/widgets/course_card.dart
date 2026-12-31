@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/course.dart';
+import '../providers/course_provider.dart';
 
 class CourseCard extends StatelessWidget {
   const CourseCard({
     super.key,
     required this.course,
-    required this.isFavorite,
     required this.onTap,
-    required this.onToggleFavorite,
     this.onLongPress,
   });
 
-  final Map<String, dynamic> course;
-  final bool isFavorite;
+  final Course course;
   final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
   final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final status = (course['status'] as String? ?? 'planned').toLowerCase();
+    final isFavorite = context.select<CourseProvider, bool>(
+      (p) => p.isFavorite(course.code),
+    );
+    final status = course.status.toLowerCase();
     final (badgeBg, badgeFg, badgeLabel) = switch (status) {
       'done' => (Colors.green.shade50, Colors.green.shade800, 'Done'),
       'active' => (Colors.blue.shade50, Colors.blue.shade800, 'Active'),
@@ -54,7 +56,7 @@ class CourseCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        course['code'] as String? ?? '-',
+                        course.code,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -87,7 +89,23 @@ class CourseCard extends StatelessWidget {
                       tooltip: isFavorite
                           ? 'Hapus dari favorite'
                           : 'Tambah ke favorite',
-                      onPressed: onToggleFavorite,
+                      onPressed: () {
+                        final provider = context.read<CourseProvider>();
+                        provider.toggleFavorite(course.code);
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                provider.isFavorite(course.code)
+                                    ? '${course.code} ditambahkan ke favorite'
+                                    : '${course.code} dihapus dari favorite',
+                              ),
+                              behavior: SnackBarBehavior.floating,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+                      },
                       icon: Icon(
                         isFavorite ? Icons.favorite : Icons.favorite_border,
                         color: isFavorite ? Colors.red : Colors.grey.shade600,
@@ -98,7 +116,7 @@ class CourseCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  course['title'] as String? ?? '-',
+                  course.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -108,7 +126,7 @@ class CourseCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${course['credits'] ?? 0} SKS • ${course['category'] ?? '-'}',
+                  '${course.credits} SKS • ${course.category}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade700),

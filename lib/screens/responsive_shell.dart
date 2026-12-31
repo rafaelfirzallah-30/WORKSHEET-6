@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../core/student_identity.dart';
-import '../data/course_data.dart';
+import '../providers/course_provider.dart';
 import 'courses_page.dart';
+import 'favorites_page.dart';
 import 'home_page.dart';
 import 'profile_page.dart';
 
 class ResponsiveShell extends StatefulWidget {
-  const ResponsiveShell({super.key, this.initialIndex = 1});
+  const ResponsiveShell({
+    super.key,
+    this.initialIndex = 0,
+    this.autoLoad = true,
+  });
 
   final int initialIndex;
+  final bool autoLoad;
 
   @override
   State<ResponsiveShell> createState() => _ResponsiveShellState();
@@ -16,49 +23,31 @@ class ResponsiveShell extends StatefulWidget {
 
 class _ResponsiveShellState extends State<ResponsiveShell> {
   late int _selectedIndex = widget.initialIndex;
-  final Set<String> _favoriteCodes = {'MOB04'};
 
-  void _setFavorite(String code, bool isFav, {bool showSnack = false}) {
-    setState(() {
-      if (isFav) {
-        _favoriteCodes.add(code);
-      } else {
-        _favoriteCodes.remove(code);
-      }
-    });
-    if (showSnack) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isFav
-                ? '$code ditambahkan ke favorite'
-                : '$code dihapus dari favorite',
-          ),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoLoad) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<CourseProvider>().loadCourses();
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeCount = initialCourses
-        .where((c) => (c['status'] as String?) == 'active')
-        .length;
+    final favCount = context.select<CourseProvider, int>(
+      (p) => p.favorites.length,
+    );
 
     final pages = [
       HomePage(
-        totalCourses: initialCourses.length,
-        activeCourses: activeCount,
-        favoriteCount: _favoriteCodes.length,
         onExploreCourses: () => setState(() => _selectedIndex = 1),
+        onOpenFavorites: () => setState(() => _selectedIndex = 2),
       ),
-      CoursesPage(
-        courses: initialCourses,
-        favoriteCodes: _favoriteCodes,
-        onSetFavorite: _setFavorite,
-      ),
+      const CoursesPage(),
+      const FavoritesPage(),
       const ProfilePage(),
     ];
 
@@ -71,15 +60,26 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
           title: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Course Explorer'),
+              Text('Course Explorer v2'),
               Text(
-                studentLabel,
+                studentHeaderLabel,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
               ),
             ],
           ),
           backgroundColor: scheme.primary,
           foregroundColor: Colors.white,
+        );
+
+        final favIcon = Badge(
+          isLabelVisible: favCount > 0,
+          label: Text('$favCount'),
+          child: const Icon(Icons.favorite_outline),
+        );
+        final favSelectedIcon = Badge(
+          isLabelVisible: favCount > 0,
+          label: Text('$favCount'),
+          child: const Icon(Icons.favorite),
         );
 
         if (!isExpanded) {
@@ -90,18 +90,23 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
               selectedIndex: _selectedIndex,
               onDestinationSelected: (index) =>
                   setState(() => _selectedIndex = index),
-              destinations: const [
-                NavigationDestination(
+              destinations: [
+                const NavigationDestination(
                   icon: Icon(Icons.home_outlined),
                   selectedIcon: Icon(Icons.home),
                   label: 'Home',
                 ),
-                NavigationDestination(
+                const NavigationDestination(
                   icon: Icon(Icons.school_outlined),
                   selectedIcon: Icon(Icons.school),
                   label: 'Courses',
                 ),
                 NavigationDestination(
+                  icon: favIcon,
+                  selectedIcon: favSelectedIcon,
+                  label: 'Favorites',
+                ),
+                const NavigationDestination(
                   icon: Icon(Icons.person_outline),
                   selectedIcon: Icon(Icons.person),
                   label: 'Profile',
@@ -120,18 +125,23 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
                 onDestinationSelected: (index) =>
                     setState(() => _selectedIndex = index),
                 labelType: NavigationRailLabelType.all,
-                destinations: const [
-                  NavigationRailDestination(
+                destinations: [
+                  const NavigationRailDestination(
                     icon: Icon(Icons.home_outlined),
                     selectedIcon: Icon(Icons.home),
                     label: Text('Home'),
                   ),
-                  NavigationRailDestination(
+                  const NavigationRailDestination(
                     icon: Icon(Icons.school_outlined),
                     selectedIcon: Icon(Icons.school),
                     label: Text('Courses'),
                   ),
                   NavigationRailDestination(
+                    icon: favIcon,
+                    selectedIcon: favSelectedIcon,
+                    label: const Text('Favorites'),
+                  ),
+                  const NavigationRailDestination(
                     icon: Icon(Icons.person_outline),
                     selectedIcon: Icon(Icons.person),
                     label: Text('Profile'),
