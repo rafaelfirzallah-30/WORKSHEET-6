@@ -1,30 +1,51 @@
-# Worksheet 5 — Responsive Layout, Navigation & User Interaction
+# Course Explorer v2 — Worksheet 6
 
+Aplikasi Flutter terstruktur dengan **State Management (Provider / ChangeNotifier)** dan **Mobile Application Architecture** (Model → Service → Repository → Provider → UI).
+
+## Identitas Mahasiswa
 - **Nama:** Moch Rafael Firzallah
 - **NIM:** 2415051083
-- **Program Studi:** Pendidikan Teknik Informatika (Semester 4)
-- **Repository:** https://github.com/rafaelfirzallah-30/WORKSHEET-5
+- **Kelas:** PTI 5B
+- **Program Studi:** Pendidikan Teknik Informatika (Semester 5)
+- **Repository:** https://github.com/rafaelfirzallah-30/WORKSHEET-6.git
 
-## Deskripsi
-Repository ini berisi seluruh tahapan praktikum **Pertemuan 5** (Tahap 0–17) yang di-commit dan di-push secara bertahap satu per satu ke GitHub, diakhiri dengan mini project **Responsive Course Explorer**.
-
-## Struktur Project
-- `lib/core/student_identity.dart` — konstanta identitas mahasiswa (`studentName`, `studentId`, `studentProgram`, `studentSemester`).
-- `lib/data/course_data.dart` — data course lanjutan dari Worksheet 4 (`assets/data/student_data.json`).
-- `lib/stages/tahap_01_*.dart` s.d. `tahap_16_*.dart` — arsip implementasi setiap tahap praktikum.
-- `lib/widgets/` — reusable widgets (`StudentIdentityBanner`, `CourseCard`).
-- `lib/pages/` — `ResponsiveShell`, `HomePage`, `CoursesPage`, `CourseDetailPage`, `ProfilePage`.
-- `screenshots/` — bukti screenshot kode/terminal dan aplikasi untuk setiap tahap (Tahap 0–17).
-- `WORKSHEET_5_LAPORAN.md` — laporan lengkap catatan, jawaban debugging, checklist akhir, refleksi, dan bukti screenshot.
-
-## Menjalankan Aplikasi
-```bash
-flutter pub get
-flutter run -d chrome
+## Alur Dependency & Data
+```text
+Presentation (screens/ & widgets/)
+        │  context.watch / context.select / context.read
+        ▼
+Provider / ViewModel (providers/course_provider.dart)
+        │  getCourses()
+        ▼
+Repository (repositories/course_repository.dart)
+        │  loadCourses()
+        ▼
+Service (services/course_service.dart)
+        │  rootBundle + jsonDecode + Course.fromJson
+        ▼
+Asset JSON (assets/data/student_data.json)
 ```
 
-## Pengujian
+## Tanggung Jawab Setiap Folder (`lib/`)
+| Folder | Tanggung Jawab |
+|---|---|
+| `core/` | Konstanta identitas mahasiswa (`studentName`, `studentId`, `studentClass`). |
+| `models/` | Representasi data terketik (`Course`) beserta `Course.fromJson()` / `toJson()`. |
+| `services/` | Akses sumber data teknis (`rootBundle`, `jsonDecode`, simulasi error). |
+| `repositories/` | Abstraksi sumber data antara Provider dan Service agar mudah diganti API/DB. |
+| `providers/` | State holder (`CourseProvider extends ChangeNotifier`) untuk async state & shared favorites. |
+| `screens/` | Halaman utama (`HomePage`, `CoursesPage`, `FavoritesPage`, `CourseDetailPage`, `ProfilePage`, `ResponsiveShell`). |
+| `widgets/` | Komponen UI reusable (`CourseCard`, `StudentIdentityBanner`). |
+
+## Hasil Audit Arsitektur (Tahap 16)
+- `lib/screens/` dan `lib/widgets/`: **0** pemanggilan `rootBundle` atau `jsonDecode`.
+- `lib/services/`: **0** import widget UI (`package:flutter/material.dart`).
+- `lib/providers/`: **0** penyimpanan `BuildContext` sebagai state.
+
+## Cara Menjalankan
 ```bash
+flutter pub get
 flutter analyze
 flutter test
+flutter run -d chrome
 ```
